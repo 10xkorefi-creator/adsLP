@@ -1,7 +1,8 @@
 ---
 // Self-onboarding form. Mirrors the Webflow form on /meta/tally-automation (fields, dropdown labels and values,
 // "Tally setup" shown only for Tally / Both), with one change from the brief: First Name and Last Name are separate.
-// On submit: routeLead (owner + token) -> sendToRouterWebhook (HubSpot, fire and forget) -> sign-up page, pre-filled.
+// On submit: routeLead (owner + token) -> sendToRouterWebhook (HubSpot, fire and forget) -> sign-up page, pre-filled
+// (Tally Offline, under 5) or the popup (Cloud / not sure: GM instant demo / WhatsApp; 5+: Deb).
 interface Props {
   contactSource?: string;
   pageKey?: string;
@@ -273,12 +274,14 @@ const roles = [
         return;
       }
 
-      // Enterprise (25 Nov): 5+ accountants (team 5-10 / 10+), not a CA firm or channel partner. Same test as the
-      // router's enterprise rule, which sends them to Deb (pool E). They do NOT go to self-onboarding: lead goes to
-      // the router + HubSpot as usual, then the popup shows Deb's WhatsApp card. CA firms / channel partners with 5+
-      // keep going to sign-up; non-Tally tools were already handled above (thank-you).
-      const isEnterprise = ["5-10", "10+"].includes(team.value) && !/^(ca firm|channel partner)/i.test(role.value);
-      if (isEnterprise) showLoading();
+      // 30 Nov 2026 routing (lead-routing diagram), Tally / Both only:
+      //   5+ accountants (5-10 / 10+), any role        -> Deb (router rule for this page) -> Deb WhatsApp card
+      //   under 5, Tally Offline                        -> GM round robin -> sign-up page (self-onboarding)
+      //   under 5, Tally Cloud-hosted / Not sure        -> GM round robin -> Instant demo / WhatsApp popup
+      const bigTeam = ["5-10", "10+"].includes(team.value);
+      const offline = setup.value === "Offline";
+      const stayOnPage = bigTeam || !offline;
+      if (stayOnPage) showLoading();
 
       // 1. Owner + token. routeLead never throws and caps itself at 4s; guard anyway so 2 and 3 always run.
       let result: Awaited<ReturnType<typeof routeLead>> = null;
@@ -297,11 +300,11 @@ const roles = [
       try { sendToRouterWebhook(payload, result); }
       catch (err) { console.error("[self-onboarding] router webhook failed", err); }
 
-      // Enterprise: stay on the page. Router said Deb -> Deb WhatsApp card. (If Deb is out of office the router falls
-      // back to a GM and the GM card shows; if the router fails, the generic "we'll reach out" card.) No sign-up redirect.
-      if (isEnterprise) {
+      // Stay on the page. 5+: router said Deb -> Deb WhatsApp card (Deb out of office -> router falls back to a GM).
+      // Cloud / not sure: GM card with Instant demo when a GM is free, else WhatsApp. Router failed -> generic card.
+      if (stayOnPage) {
         showSuccess();
-        showResult(result, first, { track: true });
+        showResult(result, first, { track: true, instantDemo: true });
         return;
       }
 
