@@ -1,5 +1,7 @@
 ---
 // src/components/campaigns/MetaHero.astro
+// contactSource: HubSpot contact_source for leads from this form (default "Meta ads").
+const { contactSource = "Meta ads" } = Astro.props as { contactSource?: string };
 ---
 
 <!-- Section 1: Hero Header & Lead Form (Problem-led for Meta Ads) -->
@@ -71,7 +73,7 @@
             </h2>
           </div>
 
-          <form id="metaLeadForm" class="space-y-3 lg:space-y-4" novalidate>
+          <form id="metaLeadForm" data-contact-source={contactSource} class="space-y-3 lg:space-y-4" novalidate>
             <!-- Field 1: First Name -->
             <div>
               <input
@@ -271,7 +273,7 @@
 
   const run = () => {
     bindLeadForm({
-      contactSource: "Meta ads",
+      contactSource: (document.getElementById("metaLeadForm") as HTMLFormElement | null)?.dataset.contactSource || "Meta ads",
       defaultRouterId: "6506",
       channelPartnerRouterId: "6273",
       triggerSelector: "#Meta-Automation-Submit",
