@@ -1,20 +1,21 @@
 ---
 // src/components/campaigns/MetaHero.astro
 // contactSource: HubSpot contact_source for leads from this form (default "Meta ads").
-const { contactSource = "Meta ads" } = Astro.props as { contactSource?: string };
+// compactMobile: on phones, hide the photo and the sub-headline and shrink the headline, so the form is visible on page load.
+const { contactSource = "Meta ads", compactMobile = false } = Astro.props as { contactSource?: string; compactMobile?: boolean };
 ---
 
 <!-- Section 1: Hero Header & Lead Form (Problem-led for Meta Ads) -->
 <header
-  class="relative pt-6 pb-12 lg:pt-12 lg:pb-16 bg-white overflow-hidden"
+  class:list={["relative pb-12 lg:pt-12 lg:pb-16 bg-white overflow-hidden", compactMobile ? "pt-3" : "pt-6"]}
   id="hero"
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
       <!-- Left Hero Content Column -->
-      <div class="lg:col-span-6 flex flex-col justify-center pt-4 lg:pt-8">
+      <div class:list={["lg:col-span-6 flex flex-col justify-center lg:pt-8", compactMobile ? "pt-1" : "pt-4"]}>
         <!-- Visual hook for CRO -->
-        <div class="mb-8 flex justify-center lg:justify-start">
+        <div class:list={["mb-8 justify-center lg:justify-start", compactMobile ? "hidden lg:flex" : "flex"]}>
           <div
             class="relative w-36 h-36 sm:w-44 sm:h-44 bg-white rounded-2xl shadow-[0_12px_40px_-12px_rgba(239,68,68,0.6)] border border-red-100 overflow-hidden group"
           >
@@ -32,18 +33,18 @@ const { contactSource = "Meta ads" } = Astro.props as { contactSource?: string }
 
         <!-- MASSIVE H1 HEADLINE -->
         <h1
-          class="text-[2.5rem] sm:text-5xl md:text-6xl font-black leading-[1.05] tracking-tighter mb-6 lg:mb-8 text-center lg:text-left"
+          class:list={["sm:text-5xl md:text-6xl font-black leading-[1.05] tracking-tighter lg:mb-8 text-center lg:text-left", compactMobile ? "text-[1.85rem] mb-1" : "text-[2.5rem] mb-6"]}
         >
           <span class="text-slate-950 block"
             >Still entering bank statements into Tally</span
           >
-          <span class="relative inline-block mt-3 sm:mt-4 whitespace-nowrap">
+          <span class:list={["relative inline-block sm:mt-4 whitespace-nowrap", compactMobile ? "mt-2" : "mt-3"]}>
             <!-- Mobile optimized high-contrast highlight block -->
             <span
               class="absolute inset-0 bg-[#FFE81A] transform -skew-x-6 rounded-sm shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] border-2 border-slate-900"
             ></span>
             <span
-              class="relative text-slate-950 px-4 py-1 sm:px-5 sm:py-2 block text-[2.25rem] sm:text-5xl md:text-6xl"
+              class:list={["relative text-slate-950 px-4 py-1 sm:px-5 sm:py-2 block sm:text-5xl md:text-6xl", compactMobile ? "text-[1.7rem]" : "text-[2.25rem]"]}
               >— by hand?</span
             >
           </span>
@@ -51,7 +52,7 @@ const { contactSource = "Meta ads" } = Astro.props as { contactSource?: string }
 
         <!-- Sub-headline -->
         <p
-          class="text-base sm:text-lg text-slate-600 font-medium leading-relaxed mb-8 max-w-xl text-center lg:text-left"
+          class:list={["text-base sm:text-lg text-slate-600 font-medium leading-relaxed mb-8 max-w-xl text-center lg:text-left", compactMobile && "hidden lg:block"]}
         >
           There is a faster way. AI Accountant does the data entry for you, so
           you don't lose your evenings at month-end.
