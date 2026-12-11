@@ -1,8 +1,23 @@
 ---
 // src/components/campaigns/MetaHero.astro
-// contactSource: HubSpot contact_source for leads from this form (default "Meta ads").
+// contactSource: HubSpot contact_source for leads from this form (default "Tally Automation - meta", same as Webflow /meta/tally-automation).
+// pageKey: lead-router page_key (Supabase lr_submit_lead).
 // compactMobile: on phones, hide the photo and the sub-headline and shrink the headline, so the form is visible on page load.
-const { contactSource = "Meta ads", compactMobile = false } = Astro.props as { contactSource?: string; compactMobile?: boolean };
+const { contactSource = "Tally Automation - meta", pageKey = "meta-tally-automation", compactMobile = false } =
+  Astro.props as { contactSource?: string; pageKey?: string; compactMobile?: boolean };
+const inputCls = "w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-lg text-slate-900 text-sm lg:text-base font-semibold placeholder-slate-500 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all";
+const selectCls = "w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-lg text-slate-700 text-sm lg:text-base font-semibold focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all cursor-pointer";
+const errCls = "text-xs font-semibold text-[#dc2626] hidden mt-1";
+// Same fields and options as the Webflow form (Tally-Automation) on www.aiaccountant.com/meta/tally-automation.
+const tools = ["Tally", "Zoho Books", "Both", "SAP", "Oracle NetSuite", "Microsoft Dynamics 365", "Odoo", "Others"];
+const setups = [["Cloud-hosted", "Cloud-hosted"], ["Offline", "Offline (local system)"], ["not-sure", "Not sure"]];
+const teams = ["0", "1-3", "3-5", "5-10", "10+"];
+const roles = [
+  ["CA firm", "CA firm: automating my clients' books"],
+  ["Business owner", "Business owner: automating my company's accounting"],
+  ["finance team", "Finance team: looking to automate our books"],
+  ["Channel partner", "Channel partner: looking to resell AiA"],
+];
 ---
 
 <!-- Section 1: Hero Header & Lead Form (Problem-led for Meta Ads) -->
@@ -74,169 +89,69 @@ const { contactSource = "Meta ads", compactMobile = false } = Astro.props as { c
             </h2>
           </div>
 
-          <form id="metaLeadForm" data-contact-source={contactSource} class="space-y-3 lg:space-y-4" novalidate>
-            <!-- Field 1: First Name -->
+          <form id="metaLeadForm" data-contact-source={contactSource} data-page-key={pageKey} class="space-y-3 lg:space-y-4" novalidate>
             <div>
-              <input
-                type="text"
-                id="meta-first_name"
-                name="first_name"
-                class="w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-lg text-slate-900 text-sm lg:text-base font-semibold placeholder-slate-500 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all"
-                placeholder="Name *"
-                required
-              />
-              <span
-                class="text-xs font-semibold text-[#dc2626] hidden mt-1"
-                id="meta-first_name-error">Please enter your name</span
-              >
+              <input type="text" id="meta-first_name" name="first_name" maxlength="256" autocomplete="name" class={inputCls} placeholder="Name *" required />
+              <span class={errCls} id="meta-first_name-error">Please enter your name</span>
             </div>
-
-            <!-- Field 2: Email -->
             <div>
-              <input
-                type="email"
-                id="meta-email"
-                name="email"
-                class="w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-lg text-slate-900 text-sm lg:text-base font-semibold placeholder-slate-500 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all"
-                placeholder="Email Address *"
-                required
-              />
-              <span
-                class="text-xs font-semibold text-[#dc2626] hidden mt-1"
-                id="meta-email-error">Please enter a valid email address</span
-              >
+              <input type="email" id="meta-email" name="email" maxlength="256" autocomplete="email" class={inputCls} placeholder="Email Address *" required />
+              <span class={errCls} id="meta-email-error">Please enter a valid email address</span>
             </div>
-
-            <!-- Field 3: Phone -->
             <div>
               <div class="flex items-center">
-                <span
-                  class="inline-flex items-center px-4 h-12 sm:h-14 bg-purple-100/90 border border-r-0 border-purple-200/80 rounded-l-lg text-slate-700 text-sm lg:text-base font-bold select-none shrink-0"
-                >
-                  +91
-                </span>
-                <input
-                  type="tel" minlength="10" pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number"
-                  id="meta-lg__phone"
-                  name="lg__phone"
-                  maxlength="10"
-                  inputmode="numeric"
-                  class="w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-r-lg text-slate-900 text-sm lg:text-base font-semibold placeholder-slate-500 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all"
-                  placeholder="Phone number *"
-                  required
-                />
+                <span class="inline-flex items-center px-4 h-12 sm:h-14 bg-purple-100/90 border border-r-0 border-purple-200/80 rounded-l-lg text-slate-700 text-sm lg:text-base font-bold select-none shrink-0">+91</span>
+                <input type="tel" id="meta-lg__phone" name="lg__phone" maxlength="10" inputmode="numeric" autocomplete="tel-national"
+                  class={inputCls.replace("rounded-lg", "rounded-r-lg")} placeholder="Phone number *" required />
               </div>
-              <span
-                class="text-xs font-semibold text-[#dc2626] hidden mt-1"
-                id="meta-lg__phone-error"
-                >Phone number must be exactly 10 digits</span
-              >
+              <span class={errCls} id="meta-lg__phone-error">Phone number must be exactly 10 digits</span>
             </div>
-
-            <!-- Field 4: Software -->
             <div>
-              <select
-                id="meta-which_accounting_tool_do_you_use"
-                name="which_accounting_tool_do_you_use"
-                class="w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-lg text-slate-700 text-sm lg:text-base font-semibold focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all cursor-pointer"
-                required
-              >
-                <option value="" disabled selected
-                  >Which accounting tool do you use? *</option
-                >
-                <option value="Tally">Tally</option>
-                <option value="Both">Both</option>
-                <option value="Zoho Books">Zoho Books</option>
-                <option value="Others">Others</option>
-              </select>
-              <span
-                class="text-xs font-semibold text-[#dc2626] hidden mt-1"
-                id="meta-which_accounting_tool_do_you_use-error"
-                >Please select your accounting tool</span
-              >
+              <input type="text" id="meta-company" name="company" maxlength="256" autocomplete="organization" class={inputCls} placeholder="Company Name *" required />
+              <span class={errCls} id="meta-company-error">Please enter your company name</span>
             </div>
-
-            <!-- Field 5: Team Size -->
             <div>
-              <select
-                id="meta-accounting_team_size"
-                name="accounting_team_size"
-                class="w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-lg text-slate-700 text-sm lg:text-base font-semibold focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all cursor-pointer"
-                required
-              >
-                <option value="" disabled selected
-                  >Accounting Team size *</option
-                >
-                <option value="0">0</option>
-                <option value="1-3">1-3</option>
-                <option value="3-5">3-5</option>
-                <option value="5-10">5-10</option>
-                <option value="10+">10+</option>
+              <select id="meta-which_accounting_tool_do_you_use" name="which_accounting_tool_do_you_use" class={selectCls} required>
+                <option value="" disabled selected>Which accounting tool do you currently use? *</option>
+                {tools.map((t) => <option value={t}>{t}</option>)}
               </select>
-              <span
-                class="text-xs font-semibold text-[#dc2626] hidden mt-1"
-                id="meta-accounting_team_size-error"
-                >Please select team size</span
-              >
+              <span class={errCls} id="meta-which_accounting_tool_do_you_use-error">Please select your accounting tool</span>
             </div>
-
-            <!-- Field 6: Role -->
+            <div id="meta-tally_setup-wrap" hidden>
+              <select id="meta-tally_setup" name="tally_setup" class={selectCls} disabled>
+                <option value="" disabled selected>Is your Tally on cloud or local? *</option>
+                {setups.map(([v, l]) => <option value={v}>{l}</option>)}
+              </select>
+              <span class={errCls} id="meta-tally_setup-error">Please tell us where your Tally runs</span>
+            </div>
             <div>
-              <select
-                id="meta-which_best_describes_you"
-                name="which_best_describes_you"
-                class="w-full h-12 sm:h-14 px-4 bg-purple-50/70 border border-purple-200/80 rounded-lg text-slate-700 text-sm lg:text-base font-semibold focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-600/20 transition-all cursor-pointer"
-                required
-              >
-                <option value="" disabled selected
-                  >Which best describes you? *</option
-                >
-                <option value="CA firm: automating my clients' books"
-                  >CA firm: automating my clients' books</option
-                >
-                <option
-                  value="Business owner: automating my company's accounting"
-                  >Business owner: automating my company's accounting</option
-                >
-                <option value="Finance team: looking to automate our books"
-                  >Finance team: looking to automate our books</option
-                >
-                <option value="Channel partner: looking to resell AiA"
-                  >Channel partner: looking to resell AiA</option
-                >
+              <select id="meta-accounting_team_size" name="accounting_team_size" class={selectCls} required>
+                <option value="" disabled selected>Your current accounting team size *</option>
+                {teams.map((t) => <option value={t}>{t}</option>)}
               </select>
-              <span
-                class="text-xs font-semibold text-[#dc2626] hidden mt-1"
-                id="meta-which_best_describes_you-error"
-                >Please select your role</span
-              >
+              <span class={errCls} id="meta-accounting_team_size-error">Please select team size</span>
             </div>
+            <div>
+              <select id="meta-which_best_describes_you" name="which_best_describes_you" class={selectCls} required>
+                <option value="" disabled selected>Which best describes you? *</option>
+                {roles.map(([v, l]) => <option value={v}>{l}</option>)}
+              </select>
+              <span class={errCls} id="meta-which_best_describes_you-error">Please select your role</span>
+            </div>
+            <input type="text" name="lr_hpf_x7" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
 
-            <!-- Submit Button -->
-            <button
-              type="submit"
-              id="Meta-Automation-Submit"
-              class="w-full h-14 mt-2 bg-slate-950 hover:bg-black text-white font-black text-lg rounded-lg border border-slate-950 shadow-md transition-all cursor-pointer flex items-center justify-center tracking-wide"
-            >
-              See how it works
+            <button type="submit" id="Meta-Automation-Submit"
+              class="w-full h-14 mt-2 bg-slate-950 hover:bg-black text-white font-black text-lg rounded-lg border border-slate-950 shadow-md transition-all cursor-pointer flex items-center justify-center tracking-wide disabled:opacity-60">
+              Start Free Trial
             </button>
-            <span
-              id="meta-general-error"
-              class="text-xs font-semibold text-[#dc2626] hidden mt-2 text-center block"
-            >
+            <span id="meta-general-error" class="text-xs font-semibold text-[#dc2626] hidden mt-2 text-center block">
               Couldn't save your details. Please try again.
             </span>
 
-            <p
-              class="text-xs text-slate-500 text-center pt-2 leading-tight font-medium"
-            >
+            <p class="text-xs text-slate-500 text-center pt-2 leading-tight font-medium">
               By submitting this form, you agree to our <a
                 href="https://cdn.prod.website-files.com/67ed19ac5d8a1253defd2450/6a44d5f5042f7ab8d58990ad_Privacy%20Policy_AIA_6.0_300626%20%201%20(1).pdf"
-                target="_blank"
-                rel="noopener"
-                class="text-purple-700 font-bold underline hover:text-purple-900"
-                >Privacy Policy</a
-              >.
+                target="_blank" rel="noopener" class="text-purple-700 font-bold underline hover:text-purple-900">Privacy Policy</a>.
             </p>
           </form>
 
@@ -270,31 +185,143 @@ const { contactSource = "Meta ads", compactMobile = false } = Astro.props as { c
 </header>
 
 <script>
-  import { bindLeadForm } from "../../scripts/leadForm";
+  // Same flow as the Webflow /meta/tally-automation form (router v2): RevenueHero is gone (router 6506 returns 404).
+  // Zoho Books / Others -> lead webhook + thank-you page. Everyone else -> lead router (Supabase picks GM / Deb,
+  // n8n creates the HubSpot contact with contact_source) + popup; Tally local goes to the pre-filled sign-up page.
+  import { routeLead, sendToRouterWebhook, showLoading, showResult, willRedirectToSignup } from "../../scripts/leadRouter";
+  import { getClickIds, getUtms, persistAttribution, tenDigitPhone } from "../../scripts/signupRedirect";
 
-  const run = () => {
-    bindLeadForm({
-      contactSource: (document.getElementById("metaLeadForm") as HTMLFormElement | null)?.dataset.contactSource || "Meta ads",
-      defaultRouterId: "6506",
-      channelPartnerRouterId: "6273",
-      triggerSelector: "#Meta-Automation-Submit",
-      webhookUrl:
-        "https://n8n.aiaccountant.com/webhook/ce246056-bdd0-4199-b363-3b44ed255f96",
-      blockedTools: ["Zoho Books", "Others"],
-      webhookOnAllPaths: false,
-      debug: true,
+  declare global { interface Window { LEAD_REFERENCE?: string } }
 
-      formSelector: "#metaLeadForm",
-      fieldIdPrefix: "meta-",
-      successSelector: "#metaSuccessMessage",
-      generalErrorSelector: "#meta-general-error",
+  const TALLY_TOOLS = ["tally", "both"];
+  const BLOCKED_TOOLS = ["zoho books", "others"];
+  const THANK_YOU_URL = "https://www.aiaccountant.com/thank-you";
+  const LEGACY_WEBHOOK = "https://n8n.aiaccountant.com/webhook/ce246056-bdd0-4199-b363-3b44ed255f96";
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const init = () => {
+    const form = document.getElementById("metaLeadForm") as HTMLFormElement | null;
+    if (!form || form.dataset.bound === "1") return;
+    form.dataset.bound = "1";
+    persistAttribution();
+
+    const CONTACT_SOURCE = form.dataset.contactSource || "Tally Automation - meta";
+    const PAGE_KEY = form.dataset.pageKey || "meta-tally-automation";
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(`meta-${id}`) as T;
+    const first = $<HTMLInputElement>("first_name"), email = $<HTMLInputElement>("email"), phone = $<HTMLInputElement>("lg__phone");
+    const company = $<HTMLInputElement>("company"), tool = $<HTMLSelectElement>("which_accounting_tool_do_you_use");
+    const setup = $<HTMLSelectElement>("tally_setup"), setupWrap = $<HTMLElement>("tally_setup-wrap");
+    const team = $<HTMLSelectElement>("accounting_team_size"), role = $<HTMLSelectElement>("which_best_describes_you");
+    const btn = document.getElementById("Meta-Automation-Submit") as HTMLButtonElement;
+    const generalErr = $<HTMLElement>("general-error");
+    const success = document.getElementById("metaSuccessMessage") as HTMLElement | null;
+    const honeypot = form.querySelector<HTMLInputElement>('input[name="lr_hpf_x7"]');
+
+    const mark = (el: HTMLElement, bad: boolean) => {
+      document.getElementById(`${el.id}-error`)?.classList.toggle("hidden", !bad);
+      el.classList.toggle("border-red-500", bad);
+    };
+    [first, email, phone, company, tool, setup, team, role].forEach((el) => {
+      el.addEventListener("input", () => mark(el, false));
+      el.addEventListener("change", () => mark(el, false));
     });
+    phone.addEventListener("input", () => {
+      let d = phone.value.replace(/\D/g, "");
+      if (d.length > 10) d = d.replace(/^(91|0)/, "");
+      phone.value = d.slice(0, 10);
+    });
+
+    // "Is your Tally on cloud or local?" only for Tally / Both (as on Webflow).
+    const syncSetup = () => {
+      const on = TALLY_TOOLS.some((t) => tool.value.toLowerCase().includes(t));
+      setupWrap.hidden = !on; setup.disabled = !on; setup.required = on;
+      if (!on) { setup.selectedIndex = 0; mark(setup, false); }
+    };
+    tool.addEventListener("change", syncSetup);
+    syncSetup();
+
+    const validate = () => {
+      const checks: [HTMLElement, boolean][] = [
+        [first, !!first.value.trim()],
+        [email, EMAIL_RE.test(email.value.trim())],
+        [phone, tenDigitPhone(phone.value).length === 10],
+        [company, !!company.value.trim()],
+        [tool, !!tool.value],
+        [setup, !setup.required || !!setup.value],
+        [team, !!team.value],
+        [role, !!role.value],
+      ];
+      checks.forEach(([el, ok]) => mark(el, !ok));
+      const bad = checks.find(([, ok]) => !ok)?.[0];
+      if (bad) { bad.scrollIntoView({ behavior: "smooth", block: "center" }); bad.focus({ preventScroll: true }); }
+      return !bad;
+    };
+
+    const showSuccess = () => { form.style.display = "none"; success?.classList.remove("hidden"); };
+    const reset = () => setTimeout(() => { busy = false; btn.disabled = false; btn.textContent = "Start Free Trial"; }, 1500);
+
+    let busy = false;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      generalErr?.classList.add("hidden");
+      if (busy || !validate()) return;
+      busy = true; btn.disabled = true; btn.textContent = "Please wait...";
+
+      const firstName = first.value.trim();
+      const phone10 = tenDigitPhone(phone.value);
+      const utm = getUtms(), clickIds = getClickIds();
+      const payload: Record<string, string> = {
+        first_name: firstName,
+        email: email.value.trim(),
+        company: company.value.trim(),
+        lg__phone: phone10,
+        which_accounting_tool_do_you_use: tool.value,
+        tally_setup: setup.disabled ? "" : setup.value,
+        accounting_team_size: team.value,
+        which_best_describes_you: role.value,
+        contact_source: CONTACT_SOURCE,
+        lead_reference: window.LEAD_REFERENCE || "",
+        lr_hpf_x7: honeypot?.value || "",
+        ft_landing_page: location.href,
+        __page: location.href,
+        ...utm, ...clickIds,
+      };
+      Object.keys(payload).forEach((k) => { if (!payload[k]) delete payload[k]; });
+
+      if (payload.lr_hpf_x7) { showResult(null, firstName); reset(); return; }
+
+      if (BLOCKED_TOOLS.includes(tool.value.toLowerCase())) {
+        try {
+          await fetch(LEGACY_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...payload, __event: "form_submit_blocked_tool" }), keepalive: true });
+        } catch (err) { console.error("[meta] blocked-tool webhook failed", err); }
+        window.location.assign(THANK_YOU_URL);
+        return;
+      }
+
+      const t0 = performance.now();
+      showLoading();
+      let result: Awaited<ReturnType<typeof routeLead>> = null;
+      try {
+        result = await routeLead({ pageKey: PAGE_KEY, email: payload.email, name: firstName, phone: phone10, fields: payload, utm, clickIds });
+        if (!result || !result.ok) console.error("[meta] routeLead returned no owner", result);
+      } catch (err) { console.error("[meta] routeLead failed", err); }
+      try { sendToRouterWebhook(payload, result); } catch (err) { console.error("[meta] router webhook failed", err); }
+      const ok = !!(result && result.ok && result.gm && result.token);
+
+      (window as any).dataLayer = (window as any).dataLayer || [];
+      (window as any).dataLayer.push({ event: "lead_submitted", transaction_id: ok ? result!.token : `meta-${Date.now()}`,
+        lr_reason: ok ? (result!.reason || "") : "fallback", lr_ms: Math.round(performance.now() - t0) });
+
+      if (!willRedirectToSignup()) showSuccess();
+      showResult(result, firstName, { track: true, instantDemo: true });
+      reset();
+    });
+
+    window.addEventListener("pageshow", (ev) => { if (ev.persisted) { busy = false; btn.disabled = false; btn.textContent = "Start Free Trial"; } });
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", run, { once: true });
-  } else {
-    run();
-  }
-  document.addEventListener("astro:page-load", run);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
+  document.addEventListener("astro:page-load", init);
 </script>
